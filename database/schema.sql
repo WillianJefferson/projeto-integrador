@@ -110,3 +110,22 @@ VALUES
     ('Git'),
     ('GitHub'),
     ('Figma');
+
+    -- 07. SESSOES
+CREATE TABLE IF NOT EXISTS sessoes (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    usuario_id INT UNSIGNED NOT NULL,
+
+    token_hash CHAR(64) NOT NULL UNIQUE,
+
+    expira_em DATETIME NOT NULL,
+
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_sessoes_expiracao (expira_em),
+
+    FOREIGN KEY (usuario_id)
+        REFERENCES usuarios(id)
+        ON DELETE CASCADE
+);
