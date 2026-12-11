@@ -1,13 +1,38 @@
 import PageMain from "@/components/PageMain";
 import "./publicar.css";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faFile, faImage, faLink } from "@fortawesome/free-solid-svg-icons";
-import { faVideo } from "@fortawesome/free-solid-svg-icons";
-import Image from "next/image";
+import {
+  faFile,
+  faImage,
+  faLink,
+  faVideo,
+} from "@fortawesome/free-solid-svg-icons";
 
+import Image from "next/image";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { obterUsuarioSessao } from "@/lib/session";
+
+// Componente principal da página.
 export default function Home() {
-  function adicionarImagem() {}
+  return (
+    <Suspense fallback={<p>Carregando...</p>}>
+      <PublicarConteudo />
+    </Suspense>
+  );
+}
+
+// Conteúdo protegido pela autenticação.
+async function PublicarConteudo() {
+  // Consulta o usuário conectado.
+  const usuario = await obterUsuarioSessao();
+
+  // Impede o acesso de usuários não autenticados.
+  if (!usuario) {
+    redirect("/entrada");
+  }
 
   return (
     <PageMain>
@@ -18,11 +43,13 @@ export default function Home() {
               <i className="fa-solid fa-laptop-code"></i>
               Enviar Projeto
             </h2>
+
             <button id="btnClose" className="btn-close" type="button">
               <i className="fa-solid fa-xmark"></i>
             </button>
           </header>
 
+          {/* Informações do usuário conectado. */}
           <section className="usuario">
             <Image
               src="/avatar-example.jpg"
@@ -31,8 +58,11 @@ export default function Home() {
               height={100}
               className="w-100 h-100 avatar"
             />
+
             <div>
-              <h3>Kennedy Henrique</h3>
+              {/* Exibe o nome real do usuário. */}
+              <h3>{usuario.nome}</h3>
+
               <select id="visibilidade">
                 <option value="Público">Público</option>
                 <option value="Somente Turma">Somente Turma</option>
@@ -40,6 +70,8 @@ export default function Home() {
               </select>
             </div>
           </section>
+
+          {/* Formulário de publicação do projeto. */}
           <form id="formProjeto">
             <input
               type="text"
@@ -49,20 +81,23 @@ export default function Home() {
             />
 
             <div className="editor-container">
-              <label> Descrição do Projeto </label>
+              <label>Descrição do Projeto</label>
+
               <div
                 id="editorDescricao"
                 className="editor-descricao"
-                contenteditable="true"
+                contentEditable={true}
                 data-placeholder="Conte um pouco sobre seu projeto..."
               ></div>
+
               <div
                 id="areaDropDescricao"
                 className="area-drop-descricao relative"
               >
                 <i className="fa-solid fa-cloud-arrow-up"></i>
+
                 <p>Arraste imagens ou PDFs aqui</p>
-                <span> ou clique para selecionar </span>
+                <span>ou clique para selecionar</span>
 
                 <input
                   type="file"
@@ -73,21 +108,27 @@ export default function Home() {
                 />
               </div>
             </div>
+
+            {/* Tecnologias utilizadas no projeto. */}
             <input
               type="text"
               id="tecnologias"
               placeholder="Tecnologias utilizadas: HTML, CSS, JavaScript, React..."
             />
+
+            {/* Seleção da pasta do projeto. */}
             <div className="upload">
               <label className="drop-area">
                 <i className="fa-solid fa-folder-open"></i>
+
                 <h3>Arraste a pasta do projeto</h3>
                 <p>ou clique para selecionar</p>
+
                 <input
                   type="file"
                   id="pastaProjeto"
-                  webkitdirectory
-                  directory
+                  webkitdirectory=""
+                  directory=""
                   multiple
                   hidden
                 />
@@ -98,27 +139,49 @@ export default function Home() {
               Nenhuma pasta selecionada.
             </div>
 
+            {/* Barra de anexos. */}
             <div className="barra-anexos">
               {[
-                { icon: faImage, id: 0 },
-                { icon: faVideo, id: 1 },
-                { icon: faFile, id: 2 },
-                { icon: faGithub, id: 3 },
-                { icon: faLink, id: 4 },
-              ].map((icon) => {
+                {
+                  icon: faImage,
+                  id: "btnImagem",
+                  titulo: "Adicionar imagem",
+                },
+                {
+                  icon: faVideo,
+                  id: "btnVideo",
+                  titulo: "Adicionar vídeo",
+                },
+                {
+                  icon: faFile,
+                  id: "btnPdf",
+                  titulo: "Adicionar arquivo",
+                },
+                {
+                  icon: faGithub,
+                  id: "btnGithub",
+                  titulo: "Adicionar GitHub",
+                },
+                {
+                  icon: faLink,
+                  id: "btnLink",
+                  titulo: "Adicionar link",
+                },
+              ].map((item) => {
                 return (
                   <button
-                    key={icon.id}
+                    key={item.id}
                     type="button"
-                    id="btnImagem"
-                    title="Adicionar imagem"
+                    id={item.id}
+                    title={item.titulo}
                   >
-                    <FontAwesomeIcon icon={icon.icon} size="2x" />
+                    <FontAwesomeIcon icon={item.icon} size="2x" />
                   </button>
                 );
               })}
             </div>
 
+            {/* Campos de seleção dos anexos. */}
             <input
               type="file"
               id="inputImagem"
@@ -128,16 +191,24 @@ export default function Home() {
             />
 
             <input type="file" id="inputVideo" accept="video/*" hidden />
+
             <input type="file" id="inputPdf" accept=".pdf" hidden />
+
             <div id="anexos" className="anexos"></div>
+
+            {/* Links externos do projeto. */}
             <div className="links">
               <input type="url" id="github" placeholder="Link do GitHub" />
+
               <input type="url" id="demo" placeholder="Link da Demonstração" />
             </div>
+
+            {/* Botões do formulário. */}
             <footer className="acoes">
               <button type="button" className="cancelar">
                 Cancelar
               </button>
+
               <button type="submit" className="publicar">
                 <i className="fa-solid fa-upload"></i>
                 Enviar Projeto
